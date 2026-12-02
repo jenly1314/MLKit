@@ -22,6 +22,7 @@ import com.king.app.dialog.AppDialogConfig
 import com.king.camera.scan.AnalyzeResult
 import com.king.camera.scan.CameraScan
 import com.king.mlkit.vision.app.R
+import com.king.mlkit.vision.app.camera.applyGlobalCameraConfig
 import com.king.mlkit.vision.app.ext.drawRect
 import com.king.mlkit.vision.barcode.BarcodeCameraScanActivity
 
@@ -36,6 +37,7 @@ class BarcodeScanningActivity : BarcodeCameraScanActivity() {
 
     override fun initCameraScan(cameraScan: CameraScan<List<Barcode>>) {
         super.initCameraScan(cameraScan)
+        cameraScan.applyGlobalCameraConfig(this, previewView)
         cameraScan.setPlayBeep(true)
             .setVibrate(true)
     }

@@ -20,7 +20,9 @@ import com.google.mlkit.vision.face.Face
 import com.king.app.dialog.AppDialog
 import com.king.app.dialog.AppDialogConfig
 import com.king.camera.scan.AnalyzeResult
+import com.king.camera.scan.CameraScan
 import com.king.mlkit.vision.app.R
+import com.king.mlkit.vision.app.camera.applyGlobalCameraConfig
 import com.king.mlkit.vision.app.ext.drawRect
 import com.king.mlkit.vision.face.FaceCameraScanActivity
 
@@ -32,6 +34,11 @@ import com.king.mlkit.vision.face.FaceCameraScanActivity
  * <a href="https://github.com/jenly1314">Follow me</a>
  */
 open class FaceDetectionActivity : FaceCameraScanActivity() {
+
+    override fun initCameraScan(cameraScan: CameraScan<List<Face>>) {
+        super.initCameraScan(cameraScan)
+        cameraScan.applyGlobalCameraConfig(this, previewView)
+    }
 
     override fun onScanResultCallback(result: AnalyzeResult<List<Face>>) {
         cameraScan.setAnalyzeImage(false)

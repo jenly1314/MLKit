@@ -20,7 +20,9 @@ import com.google.mlkit.vision.facemesh.FaceMesh
 import com.king.app.dialog.AppDialog
 import com.king.app.dialog.AppDialogConfig
 import com.king.camera.scan.AnalyzeResult
+import com.king.camera.scan.CameraScan
 import com.king.mlkit.vision.app.R
+import com.king.mlkit.vision.app.camera.applyGlobalCameraConfig
 import com.king.mlkit.vision.app.ext.drawRect
 import com.king.mlkit.vision.facemesh.FaceMeshCameraScanActivity
 
@@ -32,6 +34,11 @@ import com.king.mlkit.vision.facemesh.FaceMeshCameraScanActivity
  * <a href="https://github.com/jenly1314">Follow me</a>
  */
 open class FaceMeshDetectionActivity : FaceMeshCameraScanActivity() {
+
+    override fun initCameraScan(cameraScan: CameraScan<List<FaceMesh>>) {
+        super.initCameraScan(cameraScan)
+        cameraScan.applyGlobalCameraConfig(this, previewView)
+    }
 
     override fun onScanResultCallback(result: AnalyzeResult<List<FaceMesh>>) {
         cameraScan.setAnalyzeImage(false)

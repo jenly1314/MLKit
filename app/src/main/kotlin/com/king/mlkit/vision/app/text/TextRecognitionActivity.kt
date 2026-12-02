@@ -22,8 +22,10 @@ import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import com.king.app.dialog.AppDialog
 import com.king.app.dialog.AppDialogConfig
 import com.king.camera.scan.AnalyzeResult
+import com.king.camera.scan.CameraScan
 import com.king.camera.scan.analyze.Analyzer
 import com.king.mlkit.vision.app.R
+import com.king.mlkit.vision.app.camera.applyGlobalCameraConfig
 import com.king.mlkit.vision.text.TextCameraScanActivity
 import com.king.mlkit.vision.text.analyze.TextRecognitionAnalyzer
 
@@ -35,6 +37,12 @@ import com.king.mlkit.vision.text.analyze.TextRecognitionAnalyzer
  * <a href="https://github.com/jenly1314">Follow me</a>
  */
 class TextRecognitionActivity : TextCameraScanActivity() {
+
+    override fun initCameraScan(cameraScan: CameraScan<Text>) {
+        super.initCameraScan(cameraScan)
+        cameraScan.applyGlobalCameraConfig(this, previewView)
+    }
+
     override fun onScanResultCallback(result: AnalyzeResult<Text>) {
         if (result.result.text.isEmpty()) {
             // 过滤掉空数据

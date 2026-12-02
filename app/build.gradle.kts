@@ -19,12 +19,20 @@ android {
         ndk {
             abiFilters += "armeabi-v7a"
         }
+
+        // 全局相机角度，配置项见 gradle.properties
+        val cameraRotation =
+            (project.findProperty("cameraRotation") as? String)?.trim() ?: "auto"
+        require(cameraRotation == "auto" || cameraRotation in setOf("0", "90", "180", "270")) {
+            "cameraRotation must be one of auto/0/90/180/270, but was: $cameraRotation"
+        }
+        buildConfigField("String", "CAMERA_ROTATION", "\"$cameraRotation\"")
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 

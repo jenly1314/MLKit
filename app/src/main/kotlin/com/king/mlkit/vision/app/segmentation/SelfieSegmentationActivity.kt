@@ -7,7 +7,9 @@ import com.google.mlkit.vision.segmentation.SegmentationMask
 import com.king.app.dialog.AppDialog
 import com.king.app.dialog.AppDialogConfig
 import com.king.camera.scan.AnalyzeResult
+import com.king.camera.scan.CameraScan
 import com.king.mlkit.vision.app.R
+import com.king.mlkit.vision.app.camera.applyGlobalCameraConfig
 import com.king.mlkit.vision.segmentation.SegmentationCameraScanActivity
 import androidx.core.graphics.createBitmap
 
@@ -19,6 +21,11 @@ import androidx.core.graphics.createBitmap
  * <a href="https://github.com/jenly1314">Follow me</a>
  */
 class SelfieSegmentationActivity : SegmentationCameraScanActivity() {
+
+    override fun initCameraScan(cameraScan: CameraScan<SegmentationMask>) {
+        super.initCameraScan(cameraScan)
+        cameraScan.applyGlobalCameraConfig(this, previewView)
+    }
 
     override fun onScanResultCallback(result: AnalyzeResult<SegmentationMask>) {
         cameraScan.setAnalyzeImage(false)

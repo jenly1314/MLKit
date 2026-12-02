@@ -44,6 +44,18 @@ class FaceOverlayView @JvmOverloads constructor(
 
     private var overlayFrame: OverlayFrame? = null
 
+    /**
+     * 前置摄像头预览默认会水平镜像，而 ImageAnalysis 不会，
+     * 这种情况下需要将叠加层坐标也做水平翻转。
+     */
+    var isMirrored: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                postInvalidateOnAnimation()
+            }
+        }
+
     fun setFrame(frame: OverlayFrame) {
         overlayFrame = frame
         postInvalidateOnAnimation()
@@ -72,22 +84,21 @@ class FaceOverlayView @JvmOverloads constructor(
         val offsetY = (height - frame.imageHeight * scale) / 2f
 
         for (rect in frame.rects) {
-            canvas.drawRect(
-                rect.left * scale + offsetX,
-                rect.top * scale + offsetY,
-                rect.right * scale + offsetX,
-                rect.bottom * scale + offsetY,
-                boxPaint
-            )
+            val left = rect.left * scale + offsetX
+            val right = rect.right * scale + offsetX
+            val top = rect.top * scale + offsetY
+            val bottom = rect.bottom * scale + offsetY
+            if (isMirrored) {
+                canvas.drawRect(width - right, top, width - left, bottom, boxPaint)
+            } else {
+                canvas.drawRect(left, top, right, bottom, boxPaint)
+            }
         }
 
         for (point in frame.points) {
-            canvas.drawCircle(
-                point.x * scale + offsetX,
-                point.y * scale + offsetY,
-                pointRadius,
-                pointPaint
-            )
+            val x = point.x * scale + offsetX
+            val y = point.y * scale + offsetY
+            canvas.drawCircle(if (isMirrored) width - x else x, y, pointRadius, pointPaint)
         }
     }
 }

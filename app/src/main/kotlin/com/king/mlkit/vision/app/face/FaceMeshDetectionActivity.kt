@@ -17,6 +17,7 @@ package com.king.mlkit.vision.app.face
 
 import android.graphics.PointF
 import android.graphics.RectF
+import androidx.camera.core.CameraSelector
 import com.google.mlkit.vision.facemesh.FaceMesh
 import com.king.camera.scan.AnalyzeResult
 import com.king.camera.scan.CameraScan
@@ -50,6 +51,8 @@ open class FaceMeshDetectionActivity : FaceMeshCameraScanActivity() {
     }
 
     override fun onScanResultCallback(result: AnalyzeResult<List<FaceMesh>>) {
+        faceOverlay.isMirrored =
+            cameraScan.camera?.cameraInfo?.lensFacing == CameraSelector.LENS_FACING_FRONT
         val rects = ArrayList<RectF>(result.result.size)
         val points = ArrayList<PointF>()
         for (faceMesh in result.result) {

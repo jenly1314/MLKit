@@ -15,15 +15,13 @@
  */
 package com.king.mlkit.vision.app.face
 
-import android.widget.ImageView
+import android.graphics.PointF
+import android.graphics.RectF
 import com.google.mlkit.vision.face.Face
-import com.king.app.dialog.AppDialog
-import com.king.app.dialog.AppDialogConfig
 import com.king.camera.scan.AnalyzeResult
 import com.king.camera.scan.CameraScan
 import com.king.mlkit.vision.app.R
 import com.king.mlkit.vision.app.camera.applyGlobalCameraConfig
-import com.king.mlkit.vision.app.ext.drawRect
 import com.king.mlkit.vision.face.FaceCameraScanActivity
 
 /**
@@ -35,34 +33,43 @@ import com.king.mlkit.vision.face.FaceCameraScanActivity
  */
 open class FaceDetectionActivity : FaceCameraScanActivity() {
 
+    private lateinit var faceOverlay: FaceOverlayView
+
+    override fun getLayoutId(): Int = R.layout.face_scan_activity
+
+    override fun initUI() {
+        faceOverlay = findViewById(R.id.faceOverlay)
+        super.initUI()
+    }
+
     override fun initCameraScan(cameraScan: CameraScan<List<Face>>) {
         super.initCameraScan(cameraScan)
+        // 实时渲染需要持续分析图像
+        cameraScan.setAutoStopAnalyze(false)
         cameraScan.applyGlobalCameraConfig(this, previewView)
     }
 
     override fun onScanResultCallback(result: AnalyzeResult<List<Face>>) {
-        cameraScan.setAnalyzeImage(false)
-        val bitmap = result.getBitmap()?.drawRect { canvas, paint ->
-            for (data in result.result) {
-                canvas.drawRect(data.boundingBox, paint)
-                for (contour in data.allContours) {
-                    for (point in contour.points) {
-                        canvas.drawCircle(point.x, point.y, 2f, paint)
-                    }
-                }
+        val rects = ArrayList<RectF>(result.result.size)
+        val points = ArrayList<PointF>()
+        for (face in result.result) {
+            rects.add(RectF(face.boundingBox))
+            for (contour in face.allContours) {
+                points.addAll(contour.points)
             }
         }
+        faceOverlay.setFrame(
+            FaceOverlayView.OverlayFrame(
+                result.imageWidth,
+                result.imageHeight,
+                rects,
+                points
+            )
+        )
+    }
 
-        val config = AppDialogConfig(this, R.layout.result_dialog)
-        config.setOnClickConfirm {
-            AppDialog.dismissDialog()
-            cameraScan.setAnalyzeImage(true)
-        }.setOnClickCancel {
-            AppDialog.dismissDialog()
-            finish()
-        }
-        val imageView = config.viewHolder.getView<ImageView>(R.id.ivDialogContent)
-        imageView.setImageBitmap(bitmap)
-        AppDialog.showDialog(config, false)
+    override fun onScanResultFailure() {
+        // 未检测到人脸时清空上一帧的绘制
+        faceOverlay.clear()
     }
 }

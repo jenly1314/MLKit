@@ -19,6 +19,8 @@ import com.google.mlkit.vision.label.ImageLabel
 import com.king.app.dialog.AppDialog
 import com.king.app.dialog.AppDialogConfig
 import com.king.camera.scan.AnalyzeResult
+import com.king.camera.scan.CameraScan
+import com.king.mlkit.vision.app.camera.applyGlobalCameraConfig
 import com.king.mlkit.vision.image.ImageCameraScanActivity
 
 /**
@@ -29,6 +31,12 @@ import com.king.mlkit.vision.image.ImageCameraScanActivity
  * <a href="https://github.com/jenly1314">Follow me</a>
  */
 class ImageLabelingActivity : ImageCameraScanActivity() {
+
+    override fun initCameraScan(cameraScan: CameraScan<List<ImageLabel>>) {
+        super.initCameraScan(cameraScan)
+        cameraScan.applyGlobalCameraConfig(this, previewView)
+    }
+
     override fun onScanResultCallback(result: AnalyzeResult<List<ImageLabel>>) {
         cameraScan.setAnalyzeImage(false)
         val buffer = StringBuilder()

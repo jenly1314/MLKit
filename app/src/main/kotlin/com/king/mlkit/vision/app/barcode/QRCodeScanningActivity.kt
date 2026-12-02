@@ -24,6 +24,7 @@ import com.king.camera.scan.AnalyzeResult
 import com.king.camera.scan.CameraScan
 import com.king.camera.scan.util.PointUtils
 import com.king.mlkit.vision.app.R
+import com.king.mlkit.vision.app.camera.applyGlobalCameraConfig
 import com.king.mlkit.vision.barcode.QRCodeCameraScanActivity
 
 /**
@@ -59,6 +60,7 @@ class QRCodeScanningActivity : QRCodeCameraScanActivity() {
 
     override fun initCameraScan(cameraScan: CameraScan<List<Barcode>>) {
         super.initCameraScan(cameraScan)
+        cameraScan.applyGlobalCameraConfig(this, previewView)
         cameraScan.setPlayBeep(true)
             .setVibrate(true)
             .bindFlashlightView(ivFlashlight)
